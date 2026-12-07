@@ -1,0 +1,26 @@
+# ---- 临时/构建产物 ----
+temp/
+__pycache__/
+*.pyc
+*.pyo
+
+# ---- 游戏原始资源（版权归 Ubisoft，不进仓库）----
+backup/
+package/
+# 第三方参考源码（FusionFix 等），见 README 链接
+tool/
+localization/dialogue/
+localization/font_metrics/
+localization/*.ttf
+*.umd
+*.gfx
+*.bik
+
+# ---- 发布包（可由脚本重建，体积大）----
+out/CHS/
+out/视频修改/*.mp4
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
