@@ -28,5 +28,7 @@ SCBL 字幕编辑器（独立 EXE）
     结果写到同目录 subtitle_editor_selftest.txt。
 
 来源：
-  script/subtitle_editor.py（PyInstaller --onefile --noconsole）
-  SHA-256: ae889de7fc6c3726aa5f6dc2b593e1ea49f6b26629e1b0db43f11fd03ae69373
+  script/subtitle_editor.py + script/umd_io.py
+  （PyInstaller --onefile --noconsole）
+  SHA-256: faffd53951f23ef90db951bc906effa3720356a76e75581e75ea5353a8e25e5e
+  大小: 11,403,031 B

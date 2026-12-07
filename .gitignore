@@ -28,3 +28,12 @@ desktop.ini
 # ---- 压缩包 ----
 *.7z
 *.zip
+
+# ---- 仅本地使用：文本繁转简/打包脚本（不分发）----
+script/build_all.py
+script/build_loose_update.py
+script/build_release.py
+script/convert_dialogue_umd.py
+script/convert_loc_umd.py
+script/dialogue_text.py
+script/text_manifest.py

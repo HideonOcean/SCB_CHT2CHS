@@ -44,8 +44,9 @@ from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import convert_loc_umd as loc  # noqa: E402
-import dialogue_text as dt  # noqa: E402
+import umd_io as loc  # noqa: E402  EPCK + 线性归档读写（无文本转换）
+
+dt = loc  # 历史命名：parse_linear / extract_entry / patch_entry 等
 
 SUBTITLE_ENTRIES = ("tempconversationcht.xml", "tempmapcht.xml")
 CACHE_DIR = Path(tempfile.gettempdir()) / "scbl_subtitle_cache"
