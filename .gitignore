@@ -37,3 +37,7 @@ script/convert_dialogue_umd.py
 script/convert_loc_umd.py
 script/dialogue_text.py
 script/text_manifest.py
+
+# ---- 仅本地使用：项目工作文档（不分发）----
+工作要点.md
+工作记录.md
