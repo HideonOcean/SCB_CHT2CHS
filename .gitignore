@@ -24,3 +24,7 @@ out/视频修改/*.mp4
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- 压缩包 ----
+*.7z
+*.zip
