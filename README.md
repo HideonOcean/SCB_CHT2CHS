@@ -1,72 +1,81 @@
-# SCBL 简体中文化工具集
+# SCBL Traditional → Simplified Chinese Toolkit
 
-《细胞分裂：黑名单》（Tom Clancy's Splinter Cell: Blacklist，2013）官方繁体中文 →
-简体的配套工具：字体重建、字幕编辑、视频转换，以及文本清单与说明文档。
+**English** | [简体中文](README.zh-CN.md)
 
-> 文本的繁 → 简转换使用 [OpenCC](https://github.com/BYVoid/OpenCC) 的 `tw2s` 配置完成，
-> 不是翻译；转换脚本不在本仓库内分发。
+Companion tools for converting the official Traditional Chinese localization of
+*Tom Clancy's Splinter Cell: Blacklist* (2013) to Simplified Chinese:
+font rebuilding, subtitle editing and video conversion.
 
-本仓库只包含脚本、自制工具与文档，不包含游戏本体、原始 UMD、字体或视频文件。
+> The text conversion uses the `tw2s` profile of
+> [OpenCC](https://github.com/BYVoid/OpenCC). It is a **glyph conversion, not a translation**;
+> the conversion scripts themselves are not distributed in this repository.
+
+This repository contains scripts, self-made tools and documentation only.
+It does **not** include the game, original UMD archives, fonts or video files.
 
 ---
 
-## 目录
+## Contents
 
-- [仓库结构](#仓库结构)
-- [环境要求](#环境要求)
-- [字体工具](#字体工具)
-- [字幕编辑器](#字幕编辑器)
-- [视频转换](#视频转换)
-- [文本清单](#文本清单)
-- [部署](#部署)
-- [参考与致谢](#参考与致谢)
-- [许可与声明](#许可与声明)
+- [Repository layout](#repository-layout)
+- [Requirements](#requirements)
+- [Font tooling](#font-tooling)
+- [Subtitle editor](#subtitle-editor)
+- [Video conversion](#video-conversion)
+- [Text manifest](#text-manifest)
+- [Deployment](#deployment)
+- [Credits](#credits)
+- [License and disclaimer](#license-and-disclaimer)
 
-## 仓库结构
+## Repository layout
 
 ```
 SCBL/
-├─ README.md
+├─ README.md                 (this file, English)
+├─ README.zh-CN.md           (Chinese)
 ├─ docs/
-│  ├─ 文本清单.md            .cht 与字幕 UMD 的清单（表格）
-│  ├─ 字幕编辑器使用说明.txt
-│  └─ 视频转换说明.txt
+│  ├─ 文本清单.md             text manifest (.cht + subtitle UMD tables)
+│  ├─ 字幕编辑器使用说明.txt   subtitle editor notes (Chinese)
+│  └─ 视频转换说明.txt         video conversion notes (Chinese)
 ├─ script/
-│  ├─ build_font_gfx.py     思源黑体 → Scaleform GFx tag 1005
-│  ├─ font_metrics_report.py 原版 9 套字体参数报告
-│  ├─ check_font_coverage.py 思源对原版码位的覆盖率
-│  ├─ umd_io.py             UMD（EPCK + 线性归档）读写
-│  ├─ subtitle_editor.py    字幕表格编辑器（源码）
-│  ├─ mp4_to_bik.py         MP4 → Bink 1
-│  ├─ bik_to_mp4.py         Bink → MP4
-│  └─ *.bat                 拖放入口
+│  ├─ build_font_gfx.py      Source Han Sans → Scaleform GFx tag 1005
+│  ├─ font_metrics_report.py per-glyph metrics of the 9 original fonts
+│  ├─ check_font_coverage.py Source Han coverage of original code points
+│  ├─ umd_io.py              UMD (EPCK + linear archive) reader/writer
+│  ├─ subtitle_editor.py     subtitle table editor (source)
+│  ├─ mp4_to_bik.py          MP4 → Bink 1
+│  ├─ bik_to_mp4.py          Bink → MP4
+│  └─ *.bat                  drag-and-drop launchers
 └─ out/字幕编辑器/
-   └─ SCBL字幕编辑器.exe    独立 EXE（PyInstaller onefile，无控制台）
+   └─ SCBL字幕编辑器.exe      standalone EXE (PyInstaller onefile, no console)
 ```
 
-## 环境要求
+## Requirements
 
-- Windows 10/11 64 位
-- Python 3.11（3.9+ 亦可）
-- `pip install fonttools`（重建 EXE 另需 `pyinstaller`）
-- [RAD Video Tools](https://www.radgametools.com/bnkdown.htm)（视频转换）
-- [FFmpeg](https://ffmpeg.org/)（视频转换）
-- 游戏文件 + [FusionFix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/scb)
+- Windows 10/11 64-bit
+- Python 3.11 (3.9+ also works)
+- `pip install fonttools` (add `pyinstaller` to rebuild the EXE)
+- [RAD Video Tools](https://www.radgametools.com/bnkdown.htm) for video conversion
+- [FFmpeg](https://ffmpeg.org/) for video conversion
+- Game files + [FusionFix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/scb)
 
-脚本默认工具路径（可用环境变量覆盖）：
+Default tool paths (override with environment variables):
 
-| 工具 | 默认路径 | 环境变量 |
+| Tool | Default path | Environment variable |
 | --- | --- | --- |
 | `radvideo64.exe` | `D:\Software\RADVideo\` | `SCBL_RADVIDEO` |
 | `ffmpeg.exe` / `ffprobe.exe` | `D:\Software\Subtitle Edit\ffmpeg\` | `SCBL_FFMPEG` / `SCBL_FFPROBE` |
 
-## 字体工具
+## Font tooling
 
-原版 `fonts_cht.gfx` 是 Scaleform GFx `DefineCompactedFont`（tag 1005）矢量字体，
-名称 `DFPHeiMediumB5`、nominal 256、CJK advance 191、字面中位 176×173。
+The original `fonts_cht.gfx` is a Scaleform GFx `DefineCompactedFont` (tag 1005)
+vector font: name `DFPHeiMediumB5`, nominal 256, CJK advance 191,
+median glyph box 176×173.
 
-`build_font_gfx.py` 用思源黑体 SC 400 重建汉字，并按原版 CJK 度量归一化；
-拉丁/数字/符号**逐字节保留原字形数据块**，避免破坏块内 contour reference。
+`build_font_gfx.py` rebuilds the Han glyphs from Source Han Sans SC 400 and
+normalizes them to the original CJK metrics. Latin letters, digits and symbols
+reuse the **original glyph data block byte-for-byte**, so in-block contour
+references stay valid.
 
 ```powershell
 python script\build_font_gfx.py build-mixed `
@@ -79,37 +88,44 @@ python script\build_font_gfx.py build-mixed `
 python script\build_font_gfx.py verify --gfx temp\build\fonts_cht_sc.gfx
 ```
 
-- GFx 字形坐标 **Y 向下**，`GlobalOffset` 相对字体容器起点（含 `name\0` 头）；
-- 汉字新字形追加在原字形块之后，文件比纯重建大约多 0.64 MB；
-- 生成结果 3,800,018 B / 3,489 字形，CJK 中位 `xmin/xmax=7/183`、`top/bottom=171/2`。
+- GFx glyph coordinates have **Y pointing down**; `GlobalOffset` is relative to
+  the start of the font container (including the `name\0` header).
+- New Han glyphs are appended after the original glyph block; the file is about
+  0.64 MB larger than a full rebuild.
+- Result: 3,800,018 B / 3,489 glyphs, CJK median `xmin/xmax=7/183`,
+  `top/bottom=171/2`.
 
-配套工具：
+Companion tools:
 
-- `font_metrics_report.py`：导出原版 9 套字体 4,734 个码位的逐字符参数
-  （advance / bbox / bearing）；
-- `check_font_coverage.py`：检查思源对原版码位的直接覆盖与 fallback 情况。
+- `font_metrics_report.py`: exports per-glyph metrics (advance / bbox / bearings)
+  for the 4,734 code points of the 9 original fonts;
+- `check_font_coverage.py`: checks direct Source Han coverage and fallbacks for
+  the original code points.
 
-## 字幕编辑器
+## Subtitle editor
 
-`out/字幕编辑器/SCBL字幕编辑器.exe`（约 11.4 MB，PyInstaller onefile + windowed）：
+`out/字幕编辑器/SCBL字幕编辑器.exe` (~11.4 MB, PyInstaller onefile + windowed):
 
-- 双击后选择 `src\SYSTEM\UMDs`，或把文件夹拖到 exe 上；
-- 左侧列出含字幕的 UMD，右侧表格按 `Name / ID / Mood / Text` 编辑；
-- 保存只替换改动过的属性区间，保留 XML 其余字节与其他语言；
-- 回封时重建线性归档并重封 EPCK，支持文本长度变化；
-- 首次保存生成 `.umd.bak`；扫描缓存写在系统临时目录；
-- 不依赖 Python，复制到任意 Windows 10/11 64 位电脑即可运行。
+- Double-click and pick `src\SYSTEM\UMDs`, or drop the folder onto the EXE;
+- The left pane lists UMDs containing subtitles; the right pane edits
+  `Name / ID / Mood / Text` in a table;
+- Saving replaces only the changed attribute spans, preserving the rest of the
+  XML and other languages;
+- Repacks the linear archive and re-wraps the EPCK container, supporting text
+  length changes;
+- The first save creates `.umd.bak`; the scan cache lives in the system temp dir;
+- No Python needed — copy it to any Windows 10/11 64-bit machine.
 
-自检：
+Self-test:
 
 ```powershell
-SCBL字幕编辑器.exe <UMDs 文件夹> --selftest
+SCBL字幕编辑器.exe <UMDs folder> --selftest
 ```
 
-结果写到同目录 `subtitle_editor_selftest.txt`。
+The result is written to `subtitle_editor_selftest.txt` next to the EXE.
 
-源码 `script/subtitle_editor.py`，依赖 `script/umd_io.py`（EPCK + 线性归档读写）。
-重建：
+Source: `script/subtitle_editor.py`, which depends on `script/umd_io.py`
+(EPCK + linear archive I/O). Rebuild with:
 
 ```powershell
 python -m PyInstaller --noconfirm --clean --onefile --noconsole `
@@ -117,66 +133,73 @@ python -m PyInstaller --noconfirm --clean --onefile --noconsole `
   --workpath temp/pyinstaller --specpath temp/pyinstaller script/subtitle_editor.py
 ```
 
-## 视频转换
+## Video conversion
 
-游戏视频是 RAD Game Tools **Bink 1**（魔数 `BIKi`），不是 MP4/AVI。
+Game videos are RAD Game Tools **Bink 1** (magic `BIKi`), not MP4/AVI.
 
 ```powershell
-# MP4 -> Bink 1（默认去音轨、120 帧）
+# MP4 -> Bink 1 (no audio, 120 frames by default)
 python script\mp4_to_bik.py SC6_CHS.mp4 --out temp\build\video\SC6_Disclaimer.bik --verify
 
-# Bink -> 可编辑 MP4
+# Bink -> editable MP4
 python script\bik_to_mp4.py SC6_Disclaimer.bik --out SC6_Disclaimer.mp4
 ```
 
-也可以把文件拖到 `script\mp4转bik.bat` / `script\bik转mp4.bat` 上。
+You can also drop files onto `script\mp4转bik.bat` / `script\bik转mp4.bat`.
 
-两个脚本都处理了 RAD 工具的老问题：
+Both scripts work around the classic RAD quirks:
 
-- 不支持中文路径与 `/` 分隔符 → 中间文件放纯 ASCII 临时目录；
-- 压缩/解码完成后停在窗口不退出 → 按“输出大小 + 进程 CPU 稳定”判断后结束进程；
-- Bink 1 压缩会丢输入最后一帧 → `tpad` 末尾补 1 帧，保持原帧数。
+- no Unicode paths and no `/` separators → intermediate files go to a pure
+  ASCII temp directory;
+- the encoder/decoder window never closes by itself → completion is detected by
+  "output size + process CPU stable" and the process is then terminated;
+- Bink 1 drops the last input frame → one cloned frame is appended with `tpad`
+  to keep the original frame count.
 
-## 文本清单
+## Text manifest
 
-完整清单（表格）见 [`docs/文本清单.md`](docs/文本清单.md)：
+Full tables: [`docs/文本清单.md`](docs/文本清单.md) (Chinese).
 
-| 类别 | 位置 | 数量 |
+| Category | Location | Count |
 | --- | --- | ---: |
-| 界面文本 | `loc-cht.umd` 内 `Localization\Loc_*.cht` | 14 个（10 个有改动） |
-| 字幕条目 | UMD 内 `tempconversationcht.xml` / `tempmapcht.xml` | 260 个 UMD / 273 个条目 |
-| 字幕条数 | `<Local Version="Chinese Traditional" Text>` | 130,917 条 |
+| UI text | `Localization\Loc_*.cht` inside `loc-cht.umd` | 14 (10 changed) |
+| Subtitle entries | `tempconversationcht.xml` / `tempmapcht.xml` inside UMDs | 260 UMDs / 273 entries |
+| Subtitle lines | `<Local Version="Chinese Traditional" Text>` | 130,917 |
 
-## 部署
+## Deployment
 
-1. 关闭游戏，备份 `src\SYSTEM\dinput8.dll`、`src\SYSTEM\scripts`、
-   `src\SYSTEM\update`、`data\Videos\cht\SC6_Disclaimer.bik`；
-2. 把发布包 `游戏根目录` 下的 `src` 与 `data` 合并到游戏根目录；
-3. `src\SYSTEM\Blacklist.ini` 的 `[Engine.Engine] Language` 改为 `cht`；
-4. 启动游戏检查菜单 / HUD / 字幕 / 免责声明；
-5. 回滚：恢复备份，`Language` 改回 `int`。
+1. Close the game and back up `src\SYSTEM\dinput8.dll`, `src\SYSTEM\scripts`,
+   `src\SYSTEM\update` and `data\Videos\cht\SC6_Disclaimer.bik`;
+2. Merge the release package's `游戏根目录\src` and `游戏根目录\data` into the
+   game root;
+3. Set `[Engine.Engine] Language=cht` in `src\SYSTEM\Blacklist.ini`;
+4. Launch the game and check menus / HUD / subtitles / disclaimer;
+5. Roll back by restoring the backups and setting `Language=int`.
 
-注意：
+Notes:
 
-- Ultimate ASI Loader 必须是 **`dinput8.dll`**，`version.dll` 形式不加载 ASI；
-- 不要覆盖游戏原始 UMD（`loc-cht.umd`、`dynamicwin.umd`、`UMDs\*.umd`）；
-- 视频只能直接替换 `data\Videos\cht\SC6_Disclaimer.bik`，update 覆盖不到。
+- The Ultimate ASI Loader must be **`dinput8.dll`**; the `version.dll` form does
+  not load the ASI and the `update` folder is ignored;
+- Do not overwrite the original UMDs (`loc-cht.umd`, `dynamicwin.umd`, `UMDs\*.umd`);
+- The video can only be replaced directly at
+  `data\Videos\cht\SC6_Disclaimer.bik`; `update` cannot override it.
 
-## 参考与致谢
+## Credits
 
-| 项目 | 用途 | 链接 |
+| Project | Purpose | Link |
 | --- | --- | --- |
-| Fusion Fix（ThirteenAG） | 松散文件加载（`ResolveOverride`）、ASI | https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/scb |
-| OpenCC | 繁 → 简（`tw2s`） | https://github.com/BYVoid/OpenCC |
-| 思源黑体 SC（Adobe） | 简体汉字字形 | https://github.com/adobe-fonts/source-han-sans |
-| Scaleform GFx SDK | tag 1005 字体格式参考 | https://github.com/ramisp2020/Autodesk-Scaleform-GFx-SDK |
-| RAD Video Tools | Bink 编解码 | https://www.radgametools.com/bnkdown.htm |
-| FFmpeg | 视频转码 | https://ffmpeg.org |
+| Fusion Fix (ThirteenAG) | loose-file overrides (`ResolveOverride`), ASI | https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/scb |
+| OpenCC | Traditional → Simplified (`tw2s`) | https://github.com/BYVoid/OpenCC |
+| Source Han Sans SC (Adobe) | Simplified Han glyphs | https://github.com/adobe-fonts/source-han-sans |
+| Scaleform GFx SDK | tag 1005 font format reference | https://github.com/ramisp2020/Autodesk-Scaleform-GFx-SDK |
+| RAD Video Tools | Bink codec | https://www.radgametools.com/bnkdown.htm |
+| FFmpeg | video transcoding | https://ffmpeg.org |
 
-## 许可与声明
+## License and disclaimer
 
-- 本项目脚本与文档可自由使用、修改；第三方组件遵循各自许可
-  （FusionFix、OpenCC、思源黑体 OFL、RAD Video Tools、FFmpeg）。
-- 游戏《Tom Clancy's Splinter Cell: Blacklist》及其文本、字体、视频版权归
-  Ubisoft 所有。本仓库不包含任何游戏原始文件。
-- 本项目仅用于个人学习与本地化研究，请勿用于商业用途。
+- The scripts and documentation in this repository may be used and modified
+  freely; third-party components keep their own licenses (FusionFix, OpenCC,
+  Source Han Sans OFL, RAD Video Tools, FFmpeg).
+- *Tom Clancy's Splinter Cell: Blacklist*, its text, fonts and videos are
+  copyright Ubisoft. This repository contains no original game files.
+- For personal study and localization research only; do not use commercially.
